@@ -1,0 +1,32 @@
+{
+  "name": "pick-one",
+  "version": "1.0.0",
+  "description": "Open-source cyberpunk mood-based Movie, Anime & Series recommender powered by Google Gemini multi-agent workflows",
+  "type": "module",
+  "main": "server.js",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ballemvivek0-byte/pick-one.git"
+  },
+  "homepage": "https://ballemvivek0-byte.github.io/pick-one/",
+  "keywords": [
+    "movies",
+    "anime",
+    "series",
+    "recommendation",
+    "cyberpunk",
+    "google-gemini",
+    "ai-agents",
+    "open-source"
+  ],
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@google/genai": "^3.8.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}

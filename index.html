@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neon" data-mode="home">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pick one // Cyberpunk Mood Discovery AI</title>
+  <meta name="description" content="Pick a movie, anime, or series based on your mood with a cyberpunk multi-agent Google Gemini discovery engine." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@600;700;900&family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ================= AMBIENT CYBERPUNK BACKDROP ================= -->
+  <div class="cyber-backdrop" aria-hidden="true">
+    <div class="grid-plane"></div>
+    <div class="glow-orb orb-a"></div>
+    <div class="glow-orb orb-b"></div>
+    <div class="scanlines"></div>
+    <!-- Mode-specific ambient FX -->
+    <div class="mode-fx mode-fx-movie">
+      <div class="film-strip film-strip-top"></div>
+      <div class="film-strip film-strip-bottom"></div>
+      <div class="spotlight-beam"></div>
+    </div>
+    <div class="mode-fx mode-fx-anime">
+      <div class="katakana-watermark">選ぶ · ネオン · 選択</div>
+      <div class="sakura-field" id="sakuraField"></div>
+    </div>
+    <div class="mode-fx mode-fx-series">
+      <div class="series-hud-tag tag-left">SYS // BINGE_STREAM.DECK</div>
+      <div class="series-hud-tag tag-right">SIGNAL // 4K_MULTI_EP</div>
+      <div class="series-wave"></div>
+    </div>
+  </div>
+
+  <!-- ================= MOVING POSTER WALL (interactive!) ================= -->
+  <div class="poster-wall-wrap" id="posterWall" aria-label="Drifting posters showcase">
+    <div class="poster-wall-vignette"></div>
+    <div class="poster-lane lane-1" id="posterLane1"></div>
+    <div class="poster-lane lane-2" id="posterLane2"></div>
+    <div class="poster-lane lane-3" id="posterLane3"></div>
+  </div>
+
+  <!-- ================= TOP MENU BAR ================= -->
+  <header class="topbar">
+    <button class="brand" id="brandHomeBtn" type="button" aria-label="pick one home">
+      <span class="brand-mark">◈</span>
+      <span class="brand-text">
+        <span class="brand-name" data-text="pick one">pick one</span>
+        <span class="brand-sub">MOOD // AI // STREAM</span>
+      </span>
+    </button>
+
+    <nav class="main-nav" aria-label="Primary navigation">
+      <button class="nav-pill" data-nav="movie" type="button">
+        <span class="nav-icon">🎬</span>
+        <span>Movie</span>
+      </button>
+      <button class="nav-pill" data-nav="anime" type="button">
+        <span class="nav-icon">⛩️</span>
+        <span>Anime</span>
+      </button>
+      <button class="nav-pill" data-nav="series" type="button">
+        <span class="nav-icon">📺</span>
+        <span>Series</span>
+      </button>
+      <button class="nav-pill" data-nav="chat" type="button">
+        <span class="nav-icon">🤖</span>
+        <span>AI Chat</span>
+      </button>
+    </nav>
+
+    <div class="topbar-utils">
+      <!-- 3 Themes: Default (Neon), Solaris Amber, Matrix Ghost -->
+      <div class="theme-switcher" role="group" aria-label="Theme selector">
+        <button class="theme-btn active" data-theme-pick="neon" title="Default Theme: Neon District" aria-label="Neon District default theme">
+          <span class="theme-dot dot-neon"></span>
+          <span class="theme-label">Neon</span>
+        </button>
+        <button class="theme-btn" data-theme-pick="amber" title="Theme 2: Solaris Amber" aria-label="Solaris Amber theme">
+          <span class="theme-dot dot-amber"></span>
+          <span class="theme-label">Amber</span>
+        </button>
+        <button class="theme-btn" data-theme-pick="ghost" title="Theme 3: Matrix Ghost" aria-label="Matrix Ghost theme">
+          <span class="theme-dot dot-ghost"></span>
+          <span class="theme-label">Ghost</span>
+        </button>
+      </div>
+
+      <button class="icon-btn" id="watchlistBtn" type="button" title="Saved Watchlist" aria-label="Open Watchlist">
+        <span>★</span>
+        <span class="badge-count" id="watchlistCount">0</span>
+      </button>
+
+      <button class="icon-btn" id="sfxBtn" type="button" title="Toggle cyber UI sound effects" aria-label="Toggle sound effects" aria-pressed="false">
+        <span id="sfxIcon">🔇</span>
+      </button>
+
+      <button class="engine-btn" id="aiConfigBtn" type="button" title="Configure Google Gemini API & AI Agents">
+        <span class="engine-dot" id="engineDot"></span>
+        <span id="engineLabel">LOCAL AGENTS</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="shell">
+    <!-- ========== HOME VIEW ========== -->
+    <section class="view view-home active" id="viewHome">
+      <div class="hero-card">
+        <div class="hero-kicker">
+          <span class="pulse-dot"></span>
+          <span>MULTI-AGENT DISCOVERY · GOOGLE GEMINI POWERED</span>
+        </div>
+        <h1 class="hero-title">
+          Don't scroll for an hour.<br />
+          Just <span class="neon-accent">pick one</span>.
+        </h1>
+        <p class="hero-sub">
+          Tell our 4 collaborating AI agents your <strong>mood</strong> and <strong>language</strong> — we shift the world around you, crown the single best Movie, Anime, or Series, and show you <strong>exact streaming platforms</strong> where it plays.
+        </p>
+
+        <div class="hero-cta-grid">
+          <button class="mode-card" data-nav="movie" type="button">
+            <span class="mode-card-tag">MODE 01</span>
+            <span class="mode-card-icon">🎬</span>
+            <strong>Movie</strong>
+            <small>Cinema wall &amp; mood selector</small>
+          </button>
+          <button class="mode-card" data-nav="anime" type="button">
+            <span class="mode-card-tag">MODE 02</span>
+            <span class="mode-card-icon">⛩️</span>
+            <strong>Anime</strong>
+            <small>Neo-Tokyo drifting poster deck</small>
+          </button>
+          <button class="mode-card" data-nav="series" type="button">
+            <span class="mode-card-tag">MODE 03</span>
+            <span class="mode-card-icon">📺</span>
+            <strong>Series</strong>
+            <small>Episodic binge radar</small>
+          </button>
+          <button class="mode-card mode-card-chat" data-nav="chat" type="button">
+            <span class="mode-card-tag">UPLINK 04</span>
+            <span class="mode-card-icon">🤖</span>
+            <strong>AI Chat</strong>
+            <small>Talk to the Gemini agent crew</small>
+          </button>
+        </div>
+
+        <div class="agent-strip">
+          <div class="agent-chip"><span class="a-sym">◈</span><strong>MOOD-SENSE</strong><span>Emotion Parser</span></div>
+          <div class="agent-chip"><span class="a-sym">◉</span><strong>LORE-HUNTER</strong><span>Language Curator</span></div>
+          <div class="agent-chip"><span class="a-sym">◆</span><strong>CRITIC-CORE</strong><span>Consensus Judge</span></div>
+          <div class="agent-chip"><span class="a-sym">▣</span><strong>STREAM-SCOUT</strong><span>Platform Finder</span></div>
+        </div>
+      </div>
+
+      <!-- Featured real poster showcase strip -->
+      <div class="featured-showcase">
+        <div class="featured-head">
+          <span class="panel-kicker">TRENDING SIGNALS // CLICK ANY POSTER</span>
+          <h3>Movies, Anime &amp; Series Posters</h3>
+        </div>
+        <div class="featured-strip" id="featuredStrip"></div>
+      </div>
+
+      <div class="poster-hint">
+        <span>◈ Hover or click any moving poster behind the deck to inspect where to watch it</span>
+      </div>
+    </section>
+
+    <!-- ========== DISCOVERY FLOW VIEW (Movie / Anime / Series) ========== -->
+    <section class="view view-discover" id="viewDiscover">
+      <div class="mode-banner">
+        <div class="mode-banner-left">
+          <span class="mode-pill" id="modeBadge">MOVIE MODE</span>
+          <h2 class="mode-title" id="modeTitle">Dial in your cinema frequency.</h2>
+          <p class="mode-subtitle" id="modeSubtitle">Moving posters shifted to Movie theme. Answer two quick prompts and let the AI crew pick one.</p>
+        </div>
+        <div class="mode-banner-right">
+          <label class="region-select-wrap" for="regionSelect">
+            <span class="tiny-label">STREAM REGION</span>
+            <select id="regionSelect" class="cyber-select"></select>
+          </label>
+          <button class="ghost-btn" id="toggleWallFocusBtn" type="button" title="Fade UI to browse moving posters">
+            <span>👁</span> Browse Posters
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP PROGRESS BAR -->
+      <div class="stepper" role="tablist" aria-label="Picker steps">
+        <button class="step-item active" data-step-go="1" type="button">
+          <span class="step-num">01</span>
+          <span class="step-lbl">Your Mood</span>
+        </button>
+        <div class="step-line"></div>
+        <button class="step-item" data-step-go="2" type="button">
+          <span class="step-num">02</span>
+          <span class="step-lbl">Language</span>
+        </button>
+        <div class="step-line"></div>
+        <button class="step-item" data-step-go="3" type="button">
+          <span class="step-num">03</span>
+          <span class="step-lbl">AI Pick &amp; Platforms</span>
+        </button>
+      </div>
+
+      <!-- STEP 1: MOOD -->
+      <div class="step-panel active" id="stepMood">
+        <div class="panel-header">
+          <div>
+            <span class="panel-kicker">PROMPT 01 // EMOTIONAL SCAN</span>
+            <h3 id="moodPromptHeading">Which mood are you feeling now?</h3>
+          </div>
+          <span class="selected-chip-readout" id="moodReadout">None selected</span>
+        </div>
+
+        <div class="mood-grid" id="moodGrid"></div>
+
+        <div class="vibe-input-row">
+          <label for="customVibeInput" class="tiny-label">OPTIONAL // DESCRIBE YOUR EXACT VIBE</label>
+          <input
+            type="text"
+            id="customVibeInput"
+            class="cyber-input"
+            placeholder="e.g. rainy midnight neon loneliness with a hopeful ending, or wild heist twists..."
+            maxlength="180"
+          />
+        </div>
+
+        <div class="step-actions">
+          <button class="ghost-btn" data-nav="home" type="button">← Back</button>
+          <button class="primary-btn" id="toLanguageBtn" type="button" disabled>
+            Next: Choose Language →
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: LANGUAGE -->
+      <div class="step-panel" id="stepLanguage">
+        <div class="panel-header">
+          <div>
+            <span class="panel-kicker">PROMPT 02 // AUDIO &amp; ORIGIN</span>
+            <h3 id="langPromptHeading">Which language movie do you want to see now?</h3>
+          </div>
+          <span class="selected-chip-readout" id="langReadout">English</span>
+        </div>
+
+        <div class="lang-grid" id="langGrid"></div>
+
+        <div class="summary-bar" id="selectionSummary"></div>
+
+        <div class="step-actions">
+          <button class="ghost-btn" id="backToMoodBtn" type="button">← Change Mood</button>
+          <button class="primary-btn glow-pulse" id="runAgentsBtn" type="button">
+            ⚡ Summon AI Agents &amp; Pick One
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3: AGENTS WORKING + RESULTS -->
+      <div class="step-panel" id="stepResults">
+        <!-- Live Multi-Agent Pipeline Monitor -->
+        <div class="agent-pipeline" id="agentPipeline">
+          <div class="pipeline-head">
+            <span class="panel-kicker">MULTI-AGENT NEURAL PIPELINE</span>
+            <span class="source-pill" id="resultSourcePill">INITIALIZING...</span>
+          </div>
+          <div class="pipeline-grid" id="pipelineGrid"></div>
+        </div>
+
+        <div class="notice-banner hidden" id="resultNotice"></div>
+
+        <!-- Hero #1 PICK ONE Card -->
+        <div id="heroPickContainer" class="hero-pick-wrap"></div>
+
+        <!-- Runner-Up Alternatives -->
+        <div class="runner-ups-section" id="runnerUpsSection">
+          <div class="section-row">
+            <div>
+              <span class="panel-kicker">ALTERNATE SIGNALS</span>
+              <h3>Runner-up matches from the agents</h3>
+            </div>
+            <div class="result-actions">
+              <button class="ghost-btn" id="rerollBtn" type="button">↻ Pick Another Set</button>
+              <button class="ghost-btn" id="editCriteriaBtn" type="button">✎ Change Mood / Language</button>
+            </div>
+          </div>
+          <div class="runner-grid" id="runnerGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== AI CHAT VIEW ========== -->
+    <section class="view view-chat" id="viewChat">
+      <div class="chat-layout">
+        <aside class="chat-sidebar">
+          <div class="sidebar-block">
+            <span class="panel-kicker">ACTIVE AGENT PERSONA</span>
+            <div class="persona-list" id="personaList">
+              <button class="persona-btn active" data-persona="ensemble" type="button">
+                <span>⚡</span>
+                <div><strong>All Agents</strong><small>Full 4-agent ensemble</small></div>
+              </button>
+              <button class="persona-btn" data-persona="mood-sense" type="button">
+                <span>◈</span>
+                <div><strong>MOOD-SENSE</strong><small>Feelings &amp; atmosphere</small></div>
+              </button>
+              <button class="persona-btn" data-persona="lore-hunter" type="button">
+                <span>◉</span>
+                <div><strong>LORE-HUNTER</strong><small>Global &amp; hidden gems</small></div>
+              </button>
+              <button class="persona-btn" data-persona="critic-core" type="button">
+                <span>◆</span>
+                <div><strong>CRITIC-CORE</strong><small>Sharp taste &amp; rankings</small></div>
+              </button>
+              <button class="persona-btn" data-persona="stream-scout" type="button">
+                <span>▣</span>
+                <div><strong>STREAM-SCOUT</strong><small>Platform availability</small></div>
+              </button>
+            </div>
+          </div>
+
+          <div class="sidebar-block">
+            <span class="panel-kicker">QUICK PROMPTS</span>
+            <div class="starter-list" id="starterPrompts">
+              <button class="starter-chip" type="button">Something like Blade Runner 2049 but quieter</button>
+              <button class="starter-chip" type="button">Cozy anime for a rainy Sunday night</button>
+              <button class="starter-chip" type="button">Mind-bending Korean thrillers on Netflix</button>
+              <button class="starter-chip" type="button">Best Hindi or Telugu action pick tonight</button>
+            </div>
+          </div>
+
+          <div class="sidebar-block sidebar-foot">
+            <button class="ghost-btn full-w" id="clearChatBtn" type="button">⌫ Reset Conversation</button>
+            <button class="ghost-btn full-w" id="openConfigFromChatBtn" type="button">⚙ Configure Gemini API</button>
+          </div>
+        </aside>
+
+        <div class="chat-main">
+          <div class="chat-head">
+            <div>
+              <span class="panel-kicker">NEURAL UPLINK // MULTI-TURN</span>
+              <h2>AI Agent Chat</h2>
+            </div>
+            <span class="source-pill" id="chatEnginePill">LOCAL AGENTS</span>
+          </div>
+
+          <div class="chat-messages" id="chatMessages"></div>
+
+          <form class="chat-composer" id="chatForm">
+            <input
+              type="text"
+              id="chatInput"
+              class="cyber-input"
+              placeholder="Ask for a mood, mix genres, or ask where a title is streaming..."
+              autocomplete="off"
+              required
+            />
+            <button class="primary-btn" id="chatSendBtn" type="submit">Send ⚡</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= DETAIL & STREAMING PLATFORM MODAL ================= -->
+  <div class="modal-overlay hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-card detail-modal-card">
+      <button class="modal-close" id="closeDetailBtn" type="button" aria-label="Close detail dialog">✕</button>
+      <div class="detail-grid" id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- ================= AI CONFIG MODAL ================= -->
+  <div class="modal-overlay hidden" id="configModal" role="dialog" aria-modal="true" aria-labelledby="configTitle">
+    <div class="modal-card config-modal-card">
+      <button class="modal-close" id="closeConfigBtn" type="button" aria-label="Close AI config">✕</button>
+      <span class="panel-kicker">NEURAL CORE // GOOGLE GEMINI</span>
+      <h2 id="configTitle">AI Agents Configuration</h2>
+      <p class="muted-text">
+        Out of the box, <strong>pick one</strong> runs our offline 4-agent ensemble across 39 curated movies, anime &amp; series. Connect a Google Gemini API key (or run the included <code>server.js</code> proxy) for unlimited live recommendations across every language and real-time platform search.
+      </p>
+
+      <div class="form-stack">
+        <label class="field">
+          <span class="tiny-label">EXECUTION MODE</span>
+          <select id="cfgMode" class="cyber-select">
+            <option value="auto">Auto (Gemini Live if key set, else Local Agents)</option>
+            <option value="gemini-direct">Direct Browser Gemini Interactions API</option>
+            <option value="proxy">Local Node.js Proxy (server.js)</option>
+            <option value="local">Offline Local Multi-Agent Engine</option>
+          </select>
+        </label>
+
+        <label class="field" id="cfgKeyWrap">
+          <span class="tiny-label">GOOGLE GEMINI API KEY (stored only in your browser localStorage)</span>
+          <input id="cfgApiKey" type="password" class="cyber-input" placeholder="AIza..." autocomplete="off" />
+          <small class="field-hint">For production hosting, prefer running <code>server.js</code> so your API key stays server-side.</small>
+        </label>
+
+        <label class="field" id="cfgProxyWrap">
+          <span class="tiny-label">PROXY SERVER URL</span>
+          <input id="cfgProxyUrl" type="url" class="cyber-input" placeholder="http://localhost:3000" />
+        </label>
+
+        <label class="field">
+          <span class="tiny-label">GEMINI MODEL</span>
+          <select id="cfgModel" class="cyber-select">
+            <option value="gemini-helium">gemini-helium (Default · Fast &amp; Smart)</option>
+            <option value="gemini-4-neon">gemini-4-neon (Frontier Intelligence)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Ultra-fast)</option>
+          </select>
+        </label>
+
+        <label class="toggle-row">
+          <input id="cfgGrounding" type="checkbox" checked />
+          <span>Enable Google Search grounding for live streaming platform checks (<code>STREAM-SCOUT</code>)</span>
+        </label>
+      </div>
+
+      <div class="modal-footer">
+        <button class="ghost-btn" id="clearKeyBtn" type="button">Clear Key</button>
+        <button class="primary-btn" id="saveConfigBtn" type="button">Save &amp; Sync Agents</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= WATCHLIST DRAWER ================= -->
+  <div class="drawer-overlay hidden" id="watchlistDrawer" role="dialog" aria-modal="true" aria-label="Watchlist">
+    <div class="drawer-card">
+      <div class="drawer-head">
+        <div>
+          <span class="panel-kicker">SAVED SIGNALS</span>
+          <h3>Your Watchlist</h3>
+        </div>
+        <button class="modal-close static" id="closeWatchlistBtn" type="button" aria-label="Close watchlist">✕</button>
+      </div>
+      <div class="drawer-body" id="watchlistBody"></div>
+    </div>
+  </div>
+
+  <!-- Subtle toast -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Floating exit-poster-browse button -->
+  <button class="exit-browse-btn hidden" id="exitWallFocusBtn" type="button">
+    ← Back to Controls
+  </button>
+
+  <!-- Scripts (regular classic scripts so app works both via file:// and http://) -->
+  <script src="js/data.js"></script>
+  <script src="js/posters.js"></script>
+  <script src="js/images.js"></script>
+  <script src="js/agents.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
